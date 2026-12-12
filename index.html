@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Kartu Secret Chat — Kirim Pesan Rahasia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Nunito",system-ui,sans-serif;color:#5b3a4e;
+    min-height:100dvh;
+    background:
+      radial-gradient(560px 380px at 12% -6%, #ffd9e8 0%, transparent 60%),
+      radial-gradient(620px 420px at 96% 8%, #ddd2ff 0%, transparent 62%),
+      radial-gradient(520px 420px at 50% 112%, #c9f2e4 0%, transparent 62%),
+      linear-gradient(165deg,#fff3f7 0%,#f3efff 55%,#eafaf3 100%);
+    padding:22px 16px calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    overflow-x:hidden;
+  }
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  button:focus,input:focus,textarea:focus{outline:none}
+  button:focus-visible,input:focus-visible,textarea:focus-visible{box-shadow:0 0 0 3px #fff,0 0 0 6px #ff8fb5}
+  ::selection{background:#ffc7da}
+
+  /* floating deco */
+  .deco{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .deco span{position:absolute;color:#ff9dbd;opacity:.5;animation:floaty 7s ease-in-out infinite}
+  .deco span:nth-child(1){left:6%;top:12%;font-size:22px}
+  .deco span:nth-child(2){left:88%;top:16%;font-size:18px;color:#b79cff;animation-delay:-2s}
+  .deco span:nth-child(3){left:12%;top:78%;font-size:16px;color:#7fd8bb;animation-delay:-4s}
+  .deco span:nth-child(4){left:92%;top:72%;font-size:24px;animation-delay:-1s}
+  .deco span:nth-child(5){left:78%;top:44%;font-size:13px;color:#ffc2d6;animation-delay:-3s}
+  .deco span:nth-child(6){left:3%;top:46%;font-size:14px;color:#cdbdff;animation-delay:-5s}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-16px) rotate(8deg)}}
+
+  .wrap{position:relative;z-index:1;max-width:480px;margin:0 auto}
+  .card{
+    background:rgba(255,255,255,.92);border:2px solid #fff;border-radius:32px;
+    box-shadow:0 24px 60px rgba(214,120,165,.28),0 4px 14px rgba(150,110,180,.12);
+    padding:30px 26px 26px;position:relative;overflow:hidden;
+  }
+  .card::before{content:"";position:absolute;inset:0 0 auto;height:10px;
+    background:repeating-linear-gradient(90deg,#ffb3cb 0 26px,#ffd9e8 26px 52px,#cdbdff 52px 78px,#b9ecd9 78px 104px)}
+  .view{display:none}
+  .view.active{display:block;animation:pop .38s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+
+  .badge{display:inline-flex;align-items:center;gap:7px;background:#ffeef5;color:#d64f7e;
+    font-weight:900;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;
+    padding:7px 14px;border-radius:999px;border:1.5px dashed #ffb3cb}
+  .center{text-align:center}
+  h1{font-family:"Baloo 2",cursive;font-size:clamp(30px,8vw,40px);line-height:1.12;margin:16px 0 10px;color:#53304a;font-weight:800}
+  h1 .name{color:#ef5d8f;position:relative;white-space:nowrap}
+  h1 .name::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:9px;border-radius:99px;background:#ffe0ec;z-index:-1}
+  .sub{font-size:16px;line-height:1.55;color:#8a6379;font-weight:600;margin:0 auto;max-width:36ch}
+  .sub b{color:#d64f7e}
+
+  /* cat */
+  .catbox{display:flex;justify-content:center;margin:6px 0 2px}
+  .cat{width:172px;height:auto;animation:bob 3.2s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(230,140,175,.35))}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+  .cat .eye{transform-origin:center;animation:blink 4.6s infinite}
+  @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+  .cat .tail{transform-origin:150px 128px;animation:wag 2.4s ease-in-out infinite}
+  @keyframes wag{0%,100%{transform:rotate(0)}50%{transform:rotate(9deg)}}
+  .cat .paw{transform-origin:118px 118px;animation:wave 2.8s ease-in-out infinite}
+  @keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
+
+  .trust{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:20px 0 4px}
+  .trust span{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#7a5570;
+    background:#fdf3f8;border:1.5px solid #f6dbe8;padding:8px 12px;border-radius:999px}
+  .trust svg{width:15px;height:15px;flex:none}
+
+  .btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:56px;
+    border-radius:999px;font-family:"Baloo 2",cursive;font-size:19px;font-weight:700;color:#fff;
+    background:linear-gradient(135deg,#ff7ba6,#ef5d8f 55%,#e04a80);
+    box-shadow:0 12px 26px rgba(239,93,143,.42),inset 0 2px 0 rgba(255,255,255,.45);
+    transition:transform .15s,box-shadow .15s,opacity .15s;margin-top:20px;padding:14px 20px}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:scale(.975)}
+  .btn:disabled{opacity:.42;box-shadow:none;cursor:not-allowed;transform:none}
+  .btn.mint{background:linear-gradient(135deg,#4fd1a5,#2fb98c);box-shadow:0 12px 26px rgba(47,185,140,.38),inset 0 2px 0 rgba(255,255,255,.45)}
+  .btn.ghost{background:#fff;color:#d64f7e;border:2px solid #ffc7da;box-shadow:none}
+  .linkbtn{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px auto 0;min-height:40px;
+    padding:8px 16px;border-radius:999px;font-size:14.5px;font-weight:800;color:#9a6b86;transition:background .15s,color .15s}
+  .linkbtn:hover{background:#fdf0f6;color:#d64f7e}
+  .hint{font-size:12.5px;color:#b28aa1;font-weight:700;text-align:center;margin-top:6px}
+
+  /* form */
+  .back{display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:8px 14px 8px 10px;margin:-6px 0 4px -10px;
+    border-radius:999px;font-weight:900;font-size:14.5px;color:#9a6b86}
+  .back:hover{background:#fdf0f6;color:#d64f7e}
+  h2{font-family:"Baloo 2",cursive;font-size:27px;margin:2px 0 4px;color:#53304a;line-height:1.15}
+  .label{font-size:13px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:#b06a8d;margin:20px 0 10px}
+  .cats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .catbtn{min-height:52px;border-radius:18px;border:2px solid #f3dce8;background:#fffdfd;
+    font-family:"Baloo 2",cursive;font-size:16.5px;font-weight:700;color:#8a6379;
+    display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;transition:all .15s}
+  .catbtn .dot{width:11px;height:11px;border-radius:50%;flex:none}
+  .catbtn:active{transform:scale(.97)}
+  .catbtn.sel{border-color:currentColor;transform:scale(1.02)}
+  .catbtn[data-cat="Confess"]{--c:#ef5d8f}.catbtn[data-cat="Pertanyaan"]{--c:#8b6fe8}
+  .catbtn[data-cat="Kritik"]{--c:#e8933a}.catbtn[data-cat="Random"]{--c:#2fb98c}
+  .catbtn .dot{background:var(--c)}
+  .catbtn.sel{color:var(--c);background:#fff7fa;box-shadow:0 6px 16px rgba(220,140,175,.22)}
+  textarea{width:100%;min-height:150px;resize:vertical;border:2px solid #f3dce8;border-radius:20px;
+    padding:16px;font-family:inherit;font-size:16.5px;font-weight:600;color:#5b3a4e;line-height:1.55;background:#fffdfd}
+  textarea::placeholder{color:#c9a3b8}
+  textarea:focus{border-color:#ff9dbd;box-shadow:0 0 0 4px #ffeef5}
+  .countrow{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;font-weight:800;color:#b28aa1}
+  .countrow .need{color:#d64f7e}
+  .anon-note{display:flex;gap:10px;align-items:flex-start;background:#eefaf4;border:1.5px dashed #9fe3c8;
+    border-radius:18px;padding:13px 15px;margin-top:16px;font-size:14px;font-weight:700;color:#2e7d63;line-height:1.5}
+  .anon-note svg{width:20px;height:20px;flex:none;margin-top:1px}
+
+  /* sent */
+  .sent-anim{display:flex;justify-content:center;margin:14px 0 4px;position:relative;height:150px}
+  .envelope{width:150px;animation:fly 1.15s cubic-bezier(.3,1.3,.4,1) both}
+  @keyframes fly{0%{transform:translateY(46px) scale(.6) rotate(-8deg);opacity:0}
+    55%{transform:translateY(-12px) scale(1.06) rotate(3deg);opacity:1}
+    100%{transform:translateY(0) scale(1) rotate(0);opacity:1}}
+  .burst{position:absolute;left:50%;top:44%;pointer-events:none}
+  .burst i{position:absolute;font-style:normal;color:#ff7ba6;animation:burst 1.15s ease-out both}
+  @keyframes burst{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}
+    25%{opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.15) rotate(var(--r));opacity:0}}
+
+  /* pin */
+  .pinrow{display:flex;gap:12px;justify-content:center;margin:24px 0 6px}
+  .pinrow input{width:60px;height:70px;text-align:center;font-family:"Baloo 2",cursive;font-size:32px;font-weight:800;
+    color:#53304a;border:2.5px solid #f3dce8;border-radius:18px;background:#fffdfd;caret-color:#ef5d8f}
+  .pinrow input:focus{border-color:#ff9dbd;box-shadow:0 0 0 4px #ffeef5}
+  .pinrow.shake{animation:shake .45s}
+  @keyframes shake{0%,100%{transform:none}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+  .err{display:none;background:#ffeef1;border:1.5px solid #ffb3c2;color:#c22e52;font-weight:800;font-size:14.5px;
+    border-radius:14px;padding:11px 14px;text-align:center;margin-top:16px}
+  .err.show{display:block;animation:pop .3s}
+  .demo-pill{display:inline-block;background:#f1ebff;color:#6d4fc2;font-weight:900;font-size:13.5px;
+    padding:7px 14px;border-radius:999px;border:1.5px dashed #c4b2f5;margin-top:16px}
+
+  /* inbox */
+  .inbox-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .unread-pill{flex:none;background:#ef5d8f;color:#fff;font-weight:900;font-size:13px;padding:7px 13px;border-radius:999px;margin-top:6px;
+    box-shadow:0 6px 14px rgba(239,93,143,.35)}
+  .unread-pill.zero{background:#d9c8d3;box-shadow:none}
+  .msglist{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+  .msg{border:2px solid #f6e3ee;border-radius:22px;padding:16px 16px 12px;background:#fffdfd;position:relative;animation:pop .35s both}
+  .msg.unread{border-color:#ffc7da;background:#fff7fa}
+  .msg-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .chip{font-size:12px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;padding:5px 11px;border-radius:999px}
+  .chip.Confess{background:#ffe0ec;color:#d64f7e}.chip.Pertanyaan{background:#e9e2ff;color:#6d4fc2}
+  .chip.Kritik{background:#ffeeda;color:#c06f14}.chip.Random{background:#dcf6ea;color:#1d8a64}
+  .time{font-size:12.5px;font-weight:800;color:#b28aa1;margin-left:auto}
+  .newdot{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:900;color:#ef5d8f}
+  .newdot::before{content:"";width:9px;height:9px;border-radius:50%;background:#ef5d8f;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,93,143,.45)}50%{box-shadow:0 0 0 6px rgba(239,93,143,0)}}
+  .msg p{margin:10px 0 4px;font-size:16px;line-height:1.6;font-weight:600;color:#5b3a4e;overflow-wrap:anywhere;white-space:pre-wrap}
+  .msg.unread p{font-weight:800;color:#4a2a3f}
+  .msg-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+  .mini{min-height:38px;padding:8px 15px;border-radius:999px;font-size:13.5px;font-weight:900;transition:all .15s}
+  .mini:active{transform:scale(.95)}
+  .mini.read{background:#eefaf4;color:#1d8a64;border:1.5px solid #b9ecd9}
+  .mini.del{background:#fff;color:#c22e52;border:1.5px solid #ffc9d4}
+  .empty{text-align:center;padding:34px 10px 20px;color:#b28aa1;font-weight:800;font-size:15.5px;line-height:1.6}
+  .empty .big{font-size:44px;display:block;margin-bottom:8px}
+
+  footer{text-align:center;margin-top:20px;font-size:13.5px;font-weight:800;color:#a87b96;line-height:1.9}
+  footer a{color:#d64f7e;text-decoration:none;padding:6px 2px}
+  footer a:hover{text-decoration:underline}
+  @media (max-width:380px){.card{padding:26px 18px 22px}.pinrow input{width:54px;height:64px}.cats{gap:8px}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="deco" aria-hidden="true"><span>♥</span><span>♥</span><span>✦</span><span>♥</span><span>✦</span><span>♥</span></div>
+
+<div class="wrap">
+  <main class="card">
+
+    <!-- ===== SAMPUL / PENGIRIM ===== -->
+    <section class="view active" id="view-cover">
+      <div class="center"><span class="badge">✉ Secret Chat</span></div>
+      <div class="catbox" aria-hidden="true">
+        <svg class="cat" viewBox="0 0 200 175" role="img" aria-label="Kucing kecil membawa amplop rahasia">
+          <path class="tail" d="M152 132 q34 4 30 -26 q-2 -14 -14 -16" fill="none" stroke="#ffb3cb" stroke-width="13" stroke-linecap="round"/>
+          <ellipse cx="100" cy="140" rx="52" ry="30" fill="#fff" stroke="#f3c6d8" stroke-width="3"/>
+          <path d="M58 52 L50 18 Q49 10 57 14 L84 30 Z" fill="#fff" stroke="#f3c6d8" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M142 52 L150 18 Q151 10 143 14 L116 30 Z" fill="#fff" stroke="#f3c6d8" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M61 42 L57 24 L74 34 Z" fill="#ffc7da"/>
+          <path d="M139 42 L143 24 L126 34 Z" fill="#ffc7da"/>
+          <circle cx="100" cy="76" r="50" fill="#fff" stroke="#f3c6d8" stroke-width="3"/>
+          <path d="M84 32 q4 8 0 14 M100 28 q4 8 0 14 M116 32 q4 8 0 14" stroke="#ffd0e0" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <ellipse class="eye" cx="80" cy="76" rx="5.5" ry="8" fill="#53304a"/>
+          <ellipse class="eye" cx="120" cy="76" rx="5.5" ry="8" fill="#53304a"/>
+          <circle cx="82" cy="72" r="2" fill="#fff"/><circle cx="122" cy="72" r="2" fill="#fff"/>
+          <path d="M96 88 q4 4 8 0" stroke="#ef5d8f" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <path d="M100 92 q0 6 -7 6 M100 92 q0 6 7 6" stroke="#c98aa6" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <ellipse cx="66" cy="92" rx="10" ry="6" fill="#ffc7da" opacity=".85"/>
+          <ellipse cx="134" cy="92" rx="10" ry="6" fill="#ffc7da" opacity=".85"/>
+          <path d="M44 84 h16 M46 94 l14 -3 M156 84 h-16 M154 94 l-14 -3" stroke="#eec3d4" stroke-width="3" stroke-linecap="round"/>
+          <g>
+            <rect x="66" y="122" width="68" height="44" rx="9" fill="#ffe0ec" stroke="#ff9dbd" stroke-width="3"/>
+            <path d="M68 128 L100 150 L132 128" fill="none" stroke="#ff9dbd" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M100 156 c-7 -6 -11 -9.5 -11 -13.5 c0 -3 2.4 -5 5.2 -5 c2.4 0 4.4 1.3 5.8 3.4 c1.4 -2.1 3.4 -3.4 5.8 -3.4 c2.8 0 5.2 2 5.2 5 c0 4 -4 7.5 -11 13.5z" fill="#ef5d8f"/>
+          </g>
+          <ellipse cx="64" cy="146" rx="13" ry="9" fill="#fff" stroke="#f3c6d8" stroke-width="3"/>
+          <g class="paw"><ellipse cx="140" cy="128" rx="12" ry="15" fill="#fff" stroke="#f3c6d8" stroke-width="3" transform="rotate(24 140 128)"/>
+          <path d="M134 118 v6 M142 116 v6" stroke="#f3c6d8" stroke-width="2.5" stroke-linecap="round"/></g>
+        </svg>
+      </div>
+      <h1 class="center">Kirim pesan rahasia buat <span class="name" id="cover-name">Rama</span></h1>
+      <p class="sub center">Mau confess, nanya, atau sekadar iseng? Tulis aja — <b>100% anonim, tanpa login</b>, dan namamu nggak akan pernah ketahuan.</p>
+      <div class="trust">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="#2fb98c" stroke-width="2.6" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Tanpa nama</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="#8b6fe8" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/><path d="M3 3l18 18" stroke="#ef5d8f"/></svg>Tanpa login</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="#ef5d8f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.6-9.3-9A5.2 5.2 0 0 1 12 6.4 5.2 5.2 0 0 1 21.3 11C19 15.4 12 20 12 20z"/></svg>Aman &amp; rahasia</span>
+      </div>
+      <button class="btn" id="btn-write" type="button">💌 Tulis Pesan Rahasia</button>
+      <button class="linkbtn" id="btn-owner" type="button">🔑 Punya link ini? Lihat inbox</button>
+      <p class="hint">Demo: ganti nama penerima lewat <b>?to=Nama</b> di akhir link</p>
+    </section>
+
+    <!-- ===== FORMULIR ===== -->
+    <section class="view" id="view-form">
+      <button class="back" type="button" data-go="view-cover">‹ Kembali</button>
+      <h2>Pesan rahasia buat <span id="form-name" style="color:#ef5d8f">Rama</span></h2>
+      <p class="sub" style="margin:0">Tulis sejujur-jujurnya. Dia cuma bisa baca pesannya, bukan siapa pengirimnya.</p>
+
+      <p class="label">Ini pesan jenis apa?</p>
+      <div class="cats" id="cats" role="radiogroup" aria-label="Kategori pesan">
+        <button class="catbtn sel" type="button" data-cat="Confess" role="radio" aria-checked="true"><span class="dot"></span>♥ Confess</button>
+        <button class="catbtn" type="button" data-cat="Pertanyaan" role="radio" aria-checked="false"><span class="dot"></span>? Pertanyaan</button>
+        <button class="catbtn" type="button" data-cat="Kritik" role="radio" aria-checked="false"><span class="dot"></span>✎ Kritik</button>
+        <button class="catbtn" type="button" data-cat="Random" role="radio" aria-checked="false"><span class="dot"></span>✦ Random</button>
+      </div>
+
+      <p class="label"><label for="msg">Pesanmu</label></p>
+      <textarea id="msg" maxlength="500" placeholder="Tulis pesan rahasiamu di sini… misalnya: sebenarnya aku udah lama suka sama kamu, tapi malu ngomong langsung 🥺"></textarea>
+      <div class="countrow"><span class="need" id="need">Tulis minimal 5 karakter ya</span><span id="count">0 / 500</span></div>
+
+      <div class="anon-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#2fb98c" stroke-width="2.4" stroke-linecap="round"><path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6z"/><path d="M9 12l2 2 4-4.5"/></svg>
+        <span>Pengiriman <b>100% anonim</b> — tanpa nama, tanpa akun, tanpa nomor. Nggak ada jejak siapa yang mengirim.</span>
+      </div>
+
+      <button class="btn" id="btn-send" type="button" disabled>🚀 Kirim Anonim</button>
+    </section>
+
+    <!-- ===== TERKIRIM ===== -->
+    <section class="view" id="view-sent">
+      <div class="sent-anim" aria-hidden="true">
+        <svg class="envelope" viewBox="0 0 200 150">
+          <rect x="18" y="28" width="164" height="104" rx="16" fill="#ffe0ec" stroke="#ff9dbd" stroke-width="4"/>
+          <path d="M24 40 L100 96 L176 40" fill="none" stroke="#ff9dbd" stroke-width="4" stroke-linejoin="round"/>
+          <circle cx="100" cy="98" r="21" fill="#ef5d8f"/>
+          <path d="M100 109 c-9 -7.5 -13.5 -11.5 -13.5 -16.5 c0 -3.6 2.9 -6 6.3 -6 c2.9 0 5.4 1.6 7.2 4.1 c1.8 -2.5 4.3 -4.1 7.2 -4.1 c3.4 0 6.3 2.4 6.3 6 c0 5 -4.5 9 -13.5 16.5z" fill="#fff"/>
+          <path d="M34 18 q6 -8 14 -4 M152 12 q8 -4 13 4" stroke="#b79cff" stroke-width="4" fill="none" stroke-linecap="round"/>
+        </svg>
+        <div class="burst" id="burst"></div>
+      </div>
+      <h1 class="center" style="margin-top:4px">Pesanmu terkirim!<br><span class="name">Namamu aman</span> 🤫</h1>
+      <p class="sub center">Pesan rahasiamu sudah meluncur ke inbox <b id="sent-name">Rama</b> — tanpa nama, tanpa jejak. Deg-degan ya nunggu dibaca?</p>
+      <button class="btn mint" id="btn-again" type="button">💌 Kirim Pesan Lain</button>
+      <button class="linkbtn" id="btn-peek" type="button">Penasaran tampilannya di inbox pemilik? Lihat di sini ›</button>
+    </section>
+
+    <!-- ===== KODE PEMILIK ===== -->
+    <section class="view" id="view-pin">
+      <button class="back" type="button" data-go="view-cover">‹ Kembali</button>
+      <div class="center">
+        <div style="font-size:52px;line-height:1;margin-top:8px" aria-hidden="true">🔐</div>
+        <h2 style="margin-top:10px">Inbox pemilik link</h2>
+        <p class="sub">Masukkan kode pemilik 4 digit buat membuka pesan-pesan rahasia yang masuk.</p>
+        <div class="pinrow" id="pinrow">
+          <input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit kode 1">
+          <input inputmode="numeric" maxlength="1" aria-label="Digit kode 2">
+          <input inputmode="numeric" maxlength="1" aria-label="Digit kode 3">
+          <input inputmode="numeric" maxlength="1" aria-label="Digit kode 4">
+        </div>
+        <div class="err" id="pin-err" role="alert">Kode salah 😿 Coba ingat-ingat lagi ya.</div>
+        <button class="btn" id="btn-pin" type="button" disabled>Buka Inbox</button>
+        <span class="demo-pill">Kode demo: 1234</span>
+      </div>
+    </section>
+
+    <!-- ===== INBOX ===== -->
+    <section class="view" id="view-inbox">
+      <button class="back" type="button" data-go="view-cover">‹ Kembali ke sampul</button>
+      <div class="inbox-head">
+        <div>
+          <h2>Inbox rahasia <span id="inbox-name" style="color:#ef5d8f">Rama</span> 💌</h2>
+          <p class="sub" style="margin:0;font-size:14.5px">Semua pengirim anonim — kamu cuma bisa baca pesannya.</p>
+        </div>
+        <span class="unread-pill" id="unread-pill">3 belum dibaca</span>
+      </div>
+      <div class="msglist" id="msglist"></div>
+      <button class="linkbtn" id="btn-read-all" type="button">✓ Tandai semua sudah dibaca</button>
+    </section>
+
+  </main>
+
+  <footer>
+    Mau kartu secret chat kayak gini buat kamu?<br>
+    <a href="https://lynk.id/rama_nyawit" target="_blank" rel="noopener">lynk.id/rama_nyawit</a> · IG <a href="https://instagram.com/rmdnixyz_" target="_blank" rel="noopener">@rmdnixyz_</a>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  /* nama penerima dari ?to= — selalu lewat textContent (anti XSS) */
+  var params = new URLSearchParams(location.search);
+  var rawName = (params.get("to") || "").trim().slice(0, 24);
+  var ownerName = rawName || "Rama";
+  ["cover-name","form-name","sent-name","inbox-name"].forEach(function(id){
+    document.getElementById(id).textContent = ownerName;
+  });
+  document.title = "Kirim pesan rahasia buat " + ownerName;
+
+  function show(id){
+    document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("active", v.id === id); });
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  document.querySelectorAll("[data-go]").forEach(function(b){
+    b.addEventListener("click", function(){ show(b.getAttribute("data-go")); });
+  });
+
+  /* ---------- data inbox (demo, di memori saja) ---------- */
+  var messages = [
+    {cat:"Confess",    time:"12 menit lalu",  unread:true,  text:"sebenarnya aku udah lama suka sama kamu, tapi tiap mau ngomong langsung grogi. yaudah, lewat sini aja dulu ya… jangan cari tau aku siapa 🥺"},
+    {cat:"Pertanyaan", time:"1 jam lalu",     unread:true,  text:"kamu masih inget aku nggak? kita pernah satu kelompok dulu. penasaran aja sih, soalnya kamu kayaknya udah lupa total wkwk"},
+    {cat:"Random",     time:"3 jam lalu",     unread:true,  text:"info dong, lagu yang kamu puter di story kemarin judulnya apa? enak banget, udah aku puter ulang berkali-kali tapi nggak nemu"},
+    {cat:"Kritik",     time:"Kemarin 20.14",  unread:false, text:"kontenmu bagus, tapi suaranya kadang kekecilan. coba naikin dikit pas edit, sayang soalnya udah capek-capek bikin"},
+    {cat:"Confess",    time:"Kemarin 16.02",  unread:false, text:"senyum kamu tuh nular tau. tiap liat story kamu, hariku langsung agak mendingan. makasih ya, walau kamu nggak tau ini dari siapa"},
+    {cat:"Pertanyaan", time:"2 hari lalu",    unread:false, text:"kalau boleh tau, kamu lagi deket sama seseorang nggak sih? jawab jujur ya, ini kan anonim, nggak bakal ketauan siapa yang nanya"}
+  ];
+
+  var listEl = document.getElementById("msglist");
+  var pillEl = document.getElementById("unread-pill");
+  var readAllBtn = document.getElementById("btn-read-all");
+
+  function renderInbox(){
+    listEl.innerHTML = "";
+    var unread = messages.filter(function(m){ return m.unread; }).length;
+    pillEl.textContent = unread ? unread + " belum dibaca" : "Semua terbaca ✓";
+    pillEl.classList.toggle("zero", unread === 0);
+    readAllBtn.style.display = unread ? "" : "none";
+
+    if (!messages.length){
+      var empty = document.createElement("div");
+      empty.className = "empty";
+      empty.innerHTML = '<span class="big">🐱💤</span>Inbox kosong.<br>Belum ada pesan rahasia yang masuk.<br>Post link ini di story biar rame!';
+      listEl.appendChild(empty);
+      return;
+    }
+    messages.forEach(function(m, i){
+      var card = document.createElement("article");
+      card.className = "msg" + (m.unread ? " unread" : "");
+      card.style.animationDelay = (i * 0.05) + "s";
+
+      var top = document.createElement("div"); top.className = "msg-top";
+      var chip = document.createElement("span"); chip.className = "chip " + m.cat; chip.textContent = m.cat;
+      top.appendChild(chip);
+      if (m.unread){
+        var nd = document.createElement("span"); nd.className = "newdot"; nd.textContent = "Belum dibaca";
+        top.appendChild(nd);
+      }
+      var time = document.createElement("span"); time.className = "time"; time.textContent = m.time;
+      top.appendChild(time);
+      card.appendChild(top);
+
+      var p = document.createElement("p"); p.textContent = m.text;   /* aman: bukan innerHTML */
+      card.appendChild(p);
+
+      var actions = document.createElement("div"); actions.className = "msg-actions";
+      if (m.unread){
+        var rb = document.createElement("button");
+        rb.type = "button"; rb.className = "mini read"; rb.textContent = "✓ Tandai dibaca";
+        rb.addEventListener("click", function(){ m.unread = false; renderInbox(); });
+        actions.appendChild(rb);
+      }
+      var db = document.createElement("button");
+      db.type = "button"; db.className = "mini del"; db.textContent = "🗑 Hapus";
+      db.addEventListener("click", function(){
+        card.style.transition = "opacity .25s, transform .25s";
+        card.style.opacity = "0"; card.style.transform = "translateX(24px)";
+        setTimeout(function(){ messages.splice(messages.indexOf(m), 1); renderInbox(); }, 240);
+      });
+      actions.appendChild(db);
+      card.appendChild(actions);
+      listEl.appendChild(card);
+    });
+  }
+  readAllBtn.addEventListener("click", function(){
+    messages.forEach(function(m){ m.unread = false; }); renderInbox();
+  });
+  renderInbox();
+
+  /* ---------- sisi pengirim ---------- */
+  var selectedCat = "Confess";
+  var catBtns = document.querySelectorAll(".catbtn");
+  catBtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      selectedCat = b.getAttribute("data-cat");
+      catBtns.forEach(function(x){
+        var on = x === b;
+        x.classList.toggle("sel", on);
+        x.setAttribute("aria-checked", on ? "true" : "false");
+      });
+    });
+  });
+
+  var msgEl = document.getElementById("msg");
+  var countEl = document.getElementById("count");
+  var needEl = document.getElementById("need");
+  var sendBtn = document.getElementById("btn-send");
+  function validate(){
+    var len = msgEl.value.length;
+    var trimmed = msgEl.value.trim().length;
+    countEl.textContent = len + " / 500";
+    countEl.style.color = len >= 500 ? "#c22e52" : "";
+    var ok = trimmed >= 5;
+    sendBtn.disabled = !ok;
+    needEl.textContent = ok ? "Siap dikirim, tetap anonim ✓" : "Tulis minimal 5 karakter ya";
+    needEl.style.color = ok ? "#1d8a64" : "";
+  }
+  msgEl.addEventListener("input", validate);
+  validate();
+
+  document.getElementById("btn-write").addEventListener("click", function(){
+    show("view-form");
+    setTimeout(function(){ msgEl.focus({preventScroll:true}); }, 420);
+  });
+
+  sendBtn.addEventListener("click", function(){
+    var text = msgEl.value.trim();
+    if (text.length < 5) return;
+    messages.unshift({cat:selectedCat, time:"Baru saja", unread:true, text:text});
+    renderInbox();
+    msgEl.value = ""; validate();
+    /* ledakan hati */
+    var burst = document.getElementById("burst");
+    burst.innerHTML = "";
+    var glyphs = ["♥","✦","♥","♡","♥","✦","♥","♡"];
+    glyphs.forEach(function(g, i){
+      var el = document.createElement("i");
+      var ang = (i / glyphs.length) * Math.PI * 2;
+      el.textContent = g;
+      el.style.setProperty("--x", Math.cos(ang) * 105 + "px");
+      el.style.setProperty("--y", Math.sin(ang) * 78 - 26 + "px");
+      el.style.setProperty("--r", (Math.random() * 70 - 35) + "deg");
+      el.style.fontSize = (15 + Math.random() * 13) + "px";
+      el.style.color = ["#ff7ba6","#b79cff","#4fd1a5","#ffb3cb"][i % 4];
+      burst.appendChild(el);
+    });
+    /* restart animasi amplop */
+    var env = document.querySelector(".envelope");
+    env.style.animation = "none"; void env.offsetWidth; env.style.animation = "";
+    show("view-sent");
+  });
+  document.getElementById("btn-again").addEventListener("click", function(){ show("view-form"); });
+
+  /* ---------- sisi pemilik: PIN ---------- */
+  var pinInputs = Array.prototype.slice.call(document.querySelectorAll("#pinrow input"));
+  var pinBtn = document.getElementById("btn-pin");
+  var pinErr = document.getElementById("pin-err");
+  var pinRow = document.getElementById("pinrow");
+
+  function pinValue(){ return pinInputs.map(function(i){ return i.value; }).join(""); }
+  function syncPin(){ pinBtn.disabled = pinValue().length < 4; }
+  pinInputs.forEach(function(inp, idx){
+    inp.addEventListener("input", function(){
+      inp.value = inp.value.replace(/\D/g, "").slice(-1);
+      pinErr.classList.remove("show");
+      if (inp.value && idx < 3) pinInputs[idx + 1].focus();
+      syncPin();
+      if (pinValue().length === 4) tryPin();
+    });
+    inp.addEventListener("keydown", function(e){
+      if (e.key === "Backspace" && !inp.value && idx > 0) pinInputs[idx - 1].focus();
+      if (e.key === "Enter") tryPin();
+    });
+    inp.addEventListener("paste", function(e){
+      e.preventDefault();
+      var digits = ((e.clipboardData || window.clipboardData).getData("text") || "").replace(/\D/g, "").slice(0, 4);
+      digits.split("").forEach(function(d, i){ pinInputs[i].value = d; });
+      syncPin();
+      if (digits.length === 4) tryPin();
+      else if (digits.length) pinInputs[digits.length].focus();
+    });
+  });
+  function tryPin(){
+    if (pinValue().length < 4) return;
+    if (pinValue() === "1234"){
+      pinErr.classList.remove("show");
+      pinInputs.forEach(function(i){ i.value = ""; }); syncPin();
+      renderInbox();
+      show("view-inbox");
+    } else {
+      pinErr.classList.add("show");
+      pinRow.classList.remove("shake"); void pinRow.offsetWidth; pinRow.classList.add("shake");
+      pinInputs.forEach(function(i){ i.value = ""; }); syncPin();
+      setTimeout(function(){ pinInputs[0].focus(); }, 60);
+    }
+  }
+  pinBtn.addEventListener("click", tryPin);
+
+  function openPin(){
+    show("view-pin");
+    setTimeout(function(){ pinInputs[0].focus({preventScroll:true}); }, 420);
+  }
+  document.getElementById("btn-owner").addEventListener("click", openPin);
+  document.getElementById("btn-peek").addEventListener("click", openPin);
+})();
+</script>
+</body>
+</html>
